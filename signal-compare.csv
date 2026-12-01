@@ -1,0 +1,2 @@
+device,samples,terms,warmup,reps,cpu_max_threads,cpu_ms,gpu_end_to_end_ms,cpu_over_gpu,max_abs_diff
+Intel(R) UHD Graphics,262144,128,2,5,4,144.05389999956242,13.504200000170385,10.667340530927035,3.814697265625e-05

@@ -1,0 +1,6 @@
+.venv-opencl/
+__pycache__/
+*.py[cod]
+out/
+.ipynb_checkpoints/
+.kilo/

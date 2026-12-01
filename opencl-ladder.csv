@@ -1,0 +1,4 @@
+kernel,device,n,warmup,reps,median_ms,min_ms,gflops,speedup_vs_naive,max_abs_diff
+0 naive,Intel(R) UHD Graphics,512,2,5,22.486666,22.409666,11.937539162097218,1.0,9.1552734375e-05
+8x8 local tiles,Intel(R) UHD Graphics,512,2,5,27.5475,27.195166,9.744457972592794,0.8162869951901262,9.1552734375e-05
+16x16 local tiles,Intel(R) UHD Graphics,512,2,5,25.065166,24.796583,10.70950242260514,0.8971281498793983,9.1552734375e-05
