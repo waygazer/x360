@@ -153,6 +153,9 @@ Run the Python tests from this folder with:
 discrete distributions. It compares theoretical PDF/PMF and CDF curves with
 generated samples and supports inverse transformation, mixture composition,
 acceptance-rejection, Box-Muller, and Marsaglia-Tsang generation methods.
+The right-side Monte Carlo tab plots the running sample mean against the
+theoretical mean for the selected distribution; it notes when that theoretical
+mean is undefined or non-finite.
 
 Install the app's dependencies into the existing virtual environment, then run:
 

@@ -118,6 +118,50 @@ class DistributionTest(unittest.TestCase):
         np.testing.assert_allclose(app.cdf_axis.lines[1].get_xdata(),
                                    np.linspace(low, high, 500))
 
+    def test_monte_carlo_plot_shows_running_mean_and_theoretical_target(self):
+        class CanvasStub:
+            def draw_idle(self):
+                pass
+
+        app = lab.RandomVariateLab.__new__(lab.RandomVariateLab)
+        app.monte_carlo_figure = Figure(constrained_layout=True)
+        app.monte_carlo_canvas = CanvasStub()
+        distribution = lab.build_distribution("Normal", {"Mean": 3, "Std dev": 1})
+        samples = np.asarray([1, 3, 5, 3])
+
+        app._plot_monte_carlo(distribution, samples, theoretical_mean=3)
+
+        np.testing.assert_allclose(
+            app.monte_carlo_axis.lines[0].get_ydata(), [1, 2, 3, 3]
+        )
+        self.assertEqual(
+            app.monte_carlo_axis.lines[1].get_label(),
+            "Theoretical mean = 3",
+        )
+        self.assertEqual(
+            app.monte_carlo_figure._suptitle.get_text(),
+            "Normal  //  MONTE CARLO",
+        )
+
+    def test_monte_carlo_plot_handles_undefined_theoretical_mean(self):
+        class CanvasStub:
+            def draw_idle(self):
+                pass
+
+        app = lab.RandomVariateLab.__new__(lab.RandomVariateLab)
+        app.monte_carlo_figure = Figure(constrained_layout=True)
+        app.monte_carlo_canvas = CanvasStub()
+        distribution = lab.build_distribution(
+            "Student's t", {"Degrees of freedom": 0.5}
+        )
+
+        app._plot_monte_carlo(
+            distribution, np.asarray([1.0, -2.0, 0.5]), theoretical_mean=np.nan
+        )
+
+        self.assertEqual(len(app.monte_carlo_axis.lines), 1)
+        self.assertIn("undefined or not finite", app.monte_carlo_axis.texts[0].get_text())
+
     def test_every_default_distribution_generates_finite_samples(self):
         for name, (_, parameter_specs) in lab.DISTRIBUTIONS.items():
             with self.subTest(distribution=name):

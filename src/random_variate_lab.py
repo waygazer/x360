@@ -604,10 +604,26 @@ class RandomVariateLab:
         plots.grid(row=0, column=1, sticky="nsew")
         plots.rowconfigure(0, weight=1)
         plots.columnconfigure(0, weight=1)
+        self.plot_tabs = ttk.Notebook(plots, style="RV.TNotebook")
+        self.plot_tabs.pack(fill="both", expand=True, padx=8, pady=(4, 8))
+        self.distribution_plot_tab = tk.Frame(self.plot_tabs, bg=CARD)
+        self.monte_carlo_tab = tk.Frame(self.plot_tabs, bg=CARD)
+        self.plot_tabs.add(self.distribution_plot_tab, text="DISTRIBUTION")
+        self.plot_tabs.add(self.monte_carlo_tab, text="MONTE CARLO")
         self.figure = Figure(figsize=(8, 6), dpi=100, facecolor=CARD, constrained_layout=True)
         self.pdf_axis, self.cdf_axis = self.figure.subplots(2, 1)
-        self.canvas = FigureCanvasTkAgg(self.figure, master=plots)
+        self.canvas = FigureCanvasTkAgg(self.figure, master=self.distribution_plot_tab)
         self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10, pady=10)
+        self.monte_carlo_figure = Figure(
+            figsize=(8, 6), dpi=100, facecolor=CARD, constrained_layout=True
+        )
+        self.monte_carlo_axis = self.monte_carlo_figure.subplots()
+        self.monte_carlo_canvas = FigureCanvasTkAgg(
+            self.monte_carlo_figure, master=self.monte_carlo_tab
+        )
+        self.monte_carlo_canvas.get_tk_widget().pack(
+            fill="both", expand=True, padx=10, pady=10
+        )
     def _combo(self, parent: tk.Widget, title: str, variable: tk.StringVar,
                values: tuple[str, ...], callback: Any = None) -> ttk.Combobox:
         tk.Label(parent, text=title, fg=MUTED, bg=CARD,
@@ -724,6 +740,69 @@ class RandomVariateLab:
         )
         self.canvas.draw_idle()
 
+    def _plot_monte_carlo(
+        self,
+        distribution: Distribution,
+        samples: np.ndarray,
+        theoretical_mean: float,
+    ) -> None:
+        self.monte_carlo_figure.clear()
+        self.monte_carlo_axis = self.monte_carlo_figure.subplots()
+        axis = self.monte_carlo_axis
+        sample_count = samples.size
+        point_count = min(sample_count, 2000)
+        trial_counts = np.linspace(1, sample_count, point_count, dtype=np.int64)
+        cumulative_sums = np.cumsum(samples, dtype=np.float64)
+        running_means = cumulative_sums[trial_counts - 1] / trial_counts
+        axis.plot(
+            trial_counts,
+            running_means,
+            color=CYAN,
+            linewidth=1.5,
+            label="Running sample mean",
+        )
+        if math.isfinite(theoretical_mean):
+            axis.axhline(
+                theoretical_mean,
+                color=AMBER,
+                linestyle="--",
+                linewidth=1.5,
+                label=f"Theoretical mean = {theoretical_mean:.5g}",
+            )
+        else:
+            axis.text(
+                0.02,
+                0.98,
+                "Theoretical mean is undefined or not finite for these parameters.",
+                transform=axis.transAxes,
+                color=AMBER,
+                fontsize=8,
+                va="top",
+            )
+
+        axis.set_facecolor(CARD)
+        axis.set_title(
+            "MONTE CARLO MEAN CONVERGENCE",
+            loc="left",
+            color=TEXT,
+            fontsize=10,
+            fontweight="bold",
+        )
+        axis.set_xlabel("Number of trials", color=MUTED)
+        axis.set_ylabel("Running sample mean", color=MUTED)
+        axis.tick_params(colors=MUTED, labelsize=8)
+        axis.grid(color=EDGE, alpha=0.7, linewidth=0.7)
+        for spine in axis.spines.values():
+            spine.set_color(EDGE)
+        axis.legend(facecolor=CARD, edgecolor=EDGE, labelcolor=TEXT, fontsize=8)
+        self.monte_carlo_figure.suptitle(
+            f"{distribution.name}  //  MONTE CARLO",
+            color=CYAN,
+            fontsize=13,
+            fontweight="bold",
+        )
+        self.monte_carlo_canvas.draw_idle()
+
     def run_simulation(self) -> None:
         try:
             params = {name: float(var.get()) for name, var in self.parameter_vars.items()}
@@ -737,8 +816,9 @@ class RandomVariateLab:
             samples, method = sample_variates(
                 distribution, self.method_var.get(), size, seed
             )
-            self._plot(distribution, samples, method)
             theoretical_mean, theoretical_std = theoretical_moments(distribution)
+            self._plot(distribution, samples, method)
+            self._plot_monte_carlo(distribution, samples, theoretical_mean)
             sample_std = (
                 f"{np.std(samples, ddof=1):.5g}" if samples.size > 1 else "n/a"
             )
@@ -760,6 +840,9 @@ class RandomVariateLab:
             self.figure.clear()
             self.pdf_axis, self.cdf_axis = self.figure.subplots(2, 1)
             self.canvas.draw_idle()
+            self.monte_carlo_figure.clear()
+            self.monte_carlo_axis = self.monte_carlo_figure.subplots()
+            self.monte_carlo_canvas.draw_idle()
 
 
 def main() -> None:
