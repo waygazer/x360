@@ -146,3 +146,23 @@ Run the Python tests from this folder with:
 ```powershell
 .\.venv-opencl\Scripts\python.exe -m unittest discover -s src\test\python
 ```
+
+## Random variate simulation workbench
+
+`src\random_variate_lab.py` opens a Tkinter app for exploring continuous and
+discrete distributions. It compares theoretical PDF/PMF and CDF curves with
+generated samples and supports inverse transformation, mixture composition,
+acceptance-rejection, Box-Muller, and Marsaglia-Tsang generation methods.
+
+Install the app's dependencies into the existing virtual environment, then run:
+
+```powershell
+.\.venv-opencl\Scripts\python.exe -m pip install -r requirements-random-variate.txt
+.\.venv-opencl\Scripts\python.exe src\random_variate_lab.py
+```
+
+The app's focused tests run with:
+
+```powershell
+.\.venv-opencl\Scripts\python.exe -m unittest src.test.python.test_random_variate_lab -v
+```
