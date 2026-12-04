@@ -157,6 +157,7 @@ curves with generated samples and supports inverse transformation, mixture
 composition, acceptance-rejection, Box-Muller, and Marsaglia-Tsang methods. The
 distribution group selector filters the list to continuous or discrete models,
 or shows all models.
+
 The first survey-expansion stage adds inverse Gaussian, von Mises, exponential
 power, stable, Pearson Type III, Cauchy, Kolmogorov–Smirnov statistic, Burr XII,
 Pareto, Gumbel, generalized gamma, and exact Ansari–Bradley statistic models.
@@ -165,6 +166,7 @@ VI; Pearson Type III is already included, while Normal and Student's t cover
 Pearson Types 0 and VII. Pearson Type IV uses a specialized rejection sampler
 with inverse-transform sampling also available; Dipole uses direct uniform-disk
 sampling, with inverse transform available as well.
+
 The Multivariate tab supports dimensions/category counts from 2 through 6 for
 the multivariate normal and Student t; central and noncentral Wishart; random
 correlation matrices; sample covariance matrices; Dirichlet; Gaussian-copula
@@ -179,22 +181,24 @@ applies to the latent normal variables; resulting gamma or beta Pearson
 correlations are induced and are not directly specified. General bivariate
 discrete joint PMFs accept rectangular matrices with 2–6 categories per
 variable, and fixed-margin R×C contingency tables accept 2–6 row and column
-margins independently. Enter
-vectors as comma-separated values and matrices as semicolon-separated rows of
-comma-separated values. Sample views use first-two-component scatterplots,
-matrix heatmaps, time-series traces, point-process maps, or simplex and
-category-proportion plots as appropriate. Model lists are alphabetical within
-each tab and group.
+margins independently. Enter vectors as comma-separated values and matrices as 
+semicolon-separated rows of comma-separated values. Sample views use 
+first-two-component scatterplots, matrix heatmaps, time-series traces, 
+point-process maps, or simplex and category-proportion plots as appropriate. 
+Model lists are alphabetical within each tab and group.
+
 The Multivariate group selector separates continuous-valued vector/matrix and
 composition models, count-valued models, and processes/order/geometry models,
 while retaining an all-families view. For the Poisson point process, sample
 size is the number of independent regions simulated; the app plots pooled event
 locations and event-count convergence to their expected value.
+
 Survey coverage is not exhaustive: the apps implement selected models, not
 every algorithm or variant in the survey. Specialized tail-generation methods
 are not included, and process/time-series/order-statistics support is
 representative rather than complete (homogeneous Poisson processes, AR(1), and
 uniform order statistics).
+
 The right-side Monte Carlo tab plots the running sample mean against the
 theoretical mean for the selected distribution; it notes when that theoretical
 mean is undefined or non-finite.
